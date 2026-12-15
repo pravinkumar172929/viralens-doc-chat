@@ -82,6 +82,8 @@ documentRoutes.get('/files/:versionId', async (req, res) => {
     'Content-Type': file.mime.startsWith('text/') ? 'text/plain; charset=utf-8' : file.mime,
     'Content-Disposition': `${viewable ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
   });
+  // The page policy breaks Chrome's PDF viewer, and it protects HTML, which is never sent here.
+  res.removeHeader('Content-Security-Policy');
   res.send(file.data);
 });
 
