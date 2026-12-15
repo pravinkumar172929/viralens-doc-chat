@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-page: #eaf0f2;
+  --color-sheet: #ffffff;
+  --color-ink: #14302f;
+  --color-soft: #526a69;
+  --color-line: #c9d5d7;
+  --color-action: #0b5f5f;
+  --color-action-dark: #084848;
+  --color-alert: #9c2f22;
+  --color-alert-soft: #fbeae6;
+  /* Reserved for words taken from the user's documents. Used for nothing else. */
+  --color-marker: #ffe66b;
+
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-document: 'Source Serif 4 Variable', Georgia, serif;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-page);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  button:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(20 48 47 / 0.45);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+@utility btn-main {
+  color: white;
+  background: var(--color-action);
+  &:hover:not(:disabled) {
+    background: var(--color-action-dark);
+  }
+}
+@utility btn-plain {
+  border: 1px solid var(--color-line);
+  background: var(--color-sheet);
+  &:hover:not(:disabled) {
+    border-color: var(--color-action);
+  }
+}
+@utility btn-danger {
+  color: white;
+  background: var(--color-alert);
+}
+@utility link {
+  color: var(--color-action);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+@utility field {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-sheet);
+}
+
+@utility marker {
+  color: var(--color-ink);
+  background: var(--color-marker);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.15em;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@utility working-bar {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-line);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 33%;
+    background: var(--color-action);
+    animation: sweep 1.4s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      width: 100%;
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+}
