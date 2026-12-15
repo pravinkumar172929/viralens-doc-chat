@@ -35,11 +35,13 @@ export function createApp() {
   return app;
 }
 
-/** SameSite cookies already stop most CSRF. This rejects any write a browser says is from elsewhere. */
+/** SameSite cookies already stop most CSRF. This rejects any write that another site started. */
 function blockCrossSiteWrites(req: Request, _res: Response, next: NextFunction) {
-  const origin = req.headers.origin;
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && origin && origin !== config.webOrigin) {
-    throw new UserError(403, 'Request blocked: unexpected origin.');
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    const { origin } = req.headers;
+    const site = req.headers['sec-fetch-site']; // set by the browser, out of a page's control
+    const allowed = site ? site === 'same-origin' || site === 'none' : !origin || origin === config.webOrigin;
+    if (!allowed) throw new UserError(403, 'Request blocked: it came from another site.');
   }
   next();
 }

@@ -25,8 +25,11 @@ test('sign up, log out, log in', async () => {
 });
 
 test('writes from another site are blocked', async () => {
-  const res = await new Client(app.base).send('POST', '/auth/logout', {}, { origin: 'https://evil.example' });
-  expect(res.status).toBe(403);
+  const logout = async (headers: Record<string, string>) =>
+    (await new Client(app.base).send('POST', '/auth/logout', {}, headers)).status;
+  expect(await logout({ origin: 'https://evil.example' })).toBe(403);
+  expect(await logout({ origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' })).toBe(403);
+  expect(await logout({ origin: 'http://127.0.0.1:3000', 'sec-fetch-site': 'same-origin' })).toBe(204);
 });
 
 test('a query that forgets to set the user sees no documents at all', async () => {
