@@ -1,7 +1,8 @@
 import type { NextConfig } from 'next';
 
-// The browser only ever talks to this server, which passes /api on to Express. One origin means
-// login cookies are first-party and no CORS rules are needed. Read at build time for `next start`.
+// The browser only ever talks to one origin, so login cookies are first-party and no CORS rules are
+// needed. With Docker, Caddy sends /api straight to Express (see Caddyfile). During development
+// this rewrite does it.
 const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
 
 const csp = [
@@ -19,7 +20,10 @@ const csp = [
 const config: NextConfig = {
   poweredByHeader: false,
   output: 'standalone',
-  experimental: { proxyTimeout: 180_000 }, // answers are written and checked before they are sent
+  experimental: {
+    proxyTimeout: 180_000, // answers are written and checked before they are sent
+    proxyClientMaxBodySize: '35mb', // the default cuts uploads off at 10 MB without an error
+  },
   rewrites: async () => [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }],
   headers: async () => [
     {

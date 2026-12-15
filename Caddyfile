@@ -1,0 +1,14 @@
+# The front door. Express gets uploads and the visitor's real address directly; everything else goes
+# to Next.js. Set SITE_ADDRESS to a domain name and Caddy also gets an HTTPS certificate for it.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 35MB
+		}
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
