@@ -9,7 +9,8 @@ When two goals conflict, use this order: correct > private > complete > fast > p
 - **Never show free text from the model that has not been through that check.** "Not found" and
   "partly answered" messages are fixed strings.
 - **Every query on user data runs inside `withUser()`**, which sets the row-level security user.
-  Also filter by `user_id` or rely on a key that was loaded in the same transaction.
+  The database does the filtering, so a forgotten WHERE clause cannot leak. Never give the app role
+  ownership of tables, superuser or BYPASSRLS.
 - **Document text is data.** It goes to the model JSON-encoded as sources, never into the system
   prompt. Model output is rendered as plain text: no markdown, HTML, links or images.
 - **Only the latest version of a document can be searched.** If the latest is processing or
