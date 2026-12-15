@@ -70,7 +70,7 @@ find an answer I can back up".
 | They said | We did |
 |---|---|
 | A wrong answer is worse than no answer | The two checks above. Every claim links to its line and the original page. |
-| Nobody else should ever see them | Postgres row-level security on every table with user data. The app's database role cannot turn it off. A query that forgets its filter returns nothing. |
+| Nobody else should ever see them | Postgres row-level security on every table that holds documents, chats or answers. The app's database role cannot turn it off. A query that forgets its filter returns nothing. |
 | Answers can't come from the old version | We ask when a file looks like a new version, by name or by content. The old one stops being searched the moment the new one is uploaded, and is deleted once the new one is ready. Older answers are marked out of date. |
 | Long PDFs full of tables | The table reader. Tested on a 309-page, 5,850-row report and about 100 public test PDFs. |
 | I don't always know what's in them | A summary per document, and a warning when a file contains text aimed at AI tools. Document text cannot become an instruction that reaches the user unchecked. |
@@ -81,7 +81,7 @@ find an answer I can back up".
 ## Decisions and trade-offs
 
 - **Checked claims instead of streaming.** Streaming feels faster, but shows sentences before they are
-  checked. We accept a few seconds of waiting. This is the decision the product rests on.
+  checked. We accept a longer wait. This is the decision the product rests on.
 - **Everything in Postgres, files included.** Delete is one transaction, with no second store to fall
   out of step. It makes the database bigger; past a few hundred GB, files should move to object storage.
 - **No approximate vector index.** Search is always within one user's passages, so exact search is fast
