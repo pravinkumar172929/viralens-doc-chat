@@ -2,8 +2,11 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import helmet from 'helmet';
 import { ZodError } from 'zod';
 import { authRoutes } from './auth/routes.js';
+import { requireUser } from './auth/sessions.js';
+import { chatRoutes } from './chat/routes.js';
 import { config } from './config.js';
 import { pool } from './db/pool.js';
+import { documentRoutes } from './documents/routes.js';
 import { UserError } from './lib/errors.js';
 
 export function createApp() {
@@ -22,6 +25,8 @@ export function createApp() {
     res.json({ ok: true, aiProvider: config.ai.provider });
   });
   app.use('/api/auth', authRoutes);
+  app.use('/api/documents', requireUser, documentRoutes);
+  app.use('/api/chats', requireUser, chatRoutes);
 
   app.use('/api', () => {
     throw new UserError(404, 'Not found.');
