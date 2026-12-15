@@ -25,6 +25,7 @@ export async function migrate() {
       }
     }
     await ensureAppRole(client);
+    await requeueWork(client);
   } finally {
     await client.end();
   }
@@ -48,4 +49,21 @@ async function ensureAppRole(client: pg.Client) {
   await client.query(`GRANT USAGE ON SCHEMA public TO ${ident}`);
   await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${ident}`);
   await client.query(`REVOKE ALL ON schema_migrations FROM ${ident}`);
+}
+
+/** Runs at start-up, when no worker is busy. */
+async function requeueWork(client: pg.Client) {
+  // Vectors from different models cannot be compared, so switching provider re-processes the files.
+  const { rowCount } = await client.query(
+    `WITH stale AS (
+       UPDATE document_versions v SET status = 'processing'
+       WHERE status = 'ready' AND EXISTS
+         (SELECT 1 FROM chunks c WHERE c.version_id = v.id AND c.embedding_model <> $1)
+       RETURNING id, user_id)
+     INSERT INTO jobs (user_id, version_id) SELECT user_id, id FROM stale ON CONFLICT DO NOTHING`,
+    [config.ai.embeddingModel],
+  );
+  if (rowCount) console.log(`AI provider changed: re-processing ${rowCount} documents`);
+  // Pick up uploads that were interrupted by a restart now, not when their claim runs out.
+  await client.query('UPDATE jobs SET run_after = now(), attempts = 0');
 }
