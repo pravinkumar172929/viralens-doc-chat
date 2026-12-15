@@ -1,0 +1,14 @@
+{
+  "name": "viralens-doc-chat",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w api\" \"npm run dev -w web\"",
+    "db": "docker compose up -d db",
+    "test": "npm test -w api",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "build": "npm run build -w api && npm run build -w web"
+  },
+  "devDependencies": { "concurrently": "^9.2.1" }
+}
