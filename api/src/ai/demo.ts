@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { EMBEDDING_DIMENSIONS } from '../config.js';
+import { addressesAi } from '../ingest/instructions.js';
 import type { AI } from './types.js';
 
 /**
@@ -35,7 +36,7 @@ export const demo: AI = {
     const units = sources.flatMap((s) =>
       s.content
         .split(/\n|(?<=[.!?])\s+(?=[A-Z])/)
-        .filter((text) => keywords(text).size > 2)
+        .filter((text) => keywords(text).size > 2 && !addressesAi(text))
         .map((text) => ({ source: s.id, text, words: keywords(`${s.document} ${s.heading} ${s.context} ${text}`), own: keywords(text) })),
     );
     const claim = (u: (typeof units)[number]) => ({ text: u.text, evidence: [{ source: u.source, quote: u.text }] });
